@@ -61,3 +61,8 @@ df["product_category"] = df["product_category"].replace(
 # Remove duplicates
 df = df.drop_duplicates()
 print("Clean shape:", df.shape)
+
+# ── 3. DERIVED COLUMNS ────────────────────────────────────────
+df["revenue"] = df["unit_price"] * df["quantity_sold"]
+df["month"] = df["order_date"].dt.month
+df["quarter"] = df["order_date"].dt.quarter
