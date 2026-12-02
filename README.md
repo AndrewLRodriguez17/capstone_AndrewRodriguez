@@ -22,3 +22,42 @@ print("Raw shape:", df.shape)
 print(df.head())
 df.info()
 print(df.isnull().sum())
+
+# ── 2. CLEAN ──────────────────────────────────────────────────
+# Document every decision with a comment explaining WHY.
+
+# Standardize column names
+df.columns = df.columns.str.lower().str.replace(" ", "_")
+
+# Drop rows missing essential identifiers
+# Reason: cannot attribute revenue without an order date
+df = df.dropna(subset=["order_date"])
+
+# Parse order_date — coerce bad dates to NaT
+df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
+
+# Fix unit_price: strip "$" and ",", convert to float
+df["unit_price"] = df["unit_price"].str.replace("$", "", regex=False)
+df["unit_price"] = df["unit_price"].str.replace(",", "", regex=False).astype(float)
+
+# Exclude returns (negative unit_price)
+# Reason: question focuses on forward sales; returns analyzed separately
+df = df[df["unit_price"] >= 0]
+
+# Remove impossible values that describe() reveals
+# Reason: a quantity of 9999 is a placeholder someone typed, not a real order
+df = df[df["quantity_sold"] != 9999]
+
+# Fill missing quantity_sold with median (low %, aggregate impact minimal)
+df["quantity_sold"] = df["quantity_sold"].fillna(df["quantity_sold"].median())
+
+# Fix category typos: case and spaces first, then the misspellings
+# that value_counts() shows
+df["product_category"] = df["product_category"].str.strip().str.title()
+df["product_category"] = df["product_category"].replace(
+    {"Electronix": "Electronics", "Furnitu Re": "Furniture"}
+)
+
+# Remove duplicates
+df = df.drop_duplicates()
+print("Clean shape:", df.shape)
