@@ -66,3 +66,9 @@ print("Clean shape:", df.shape)
 df["revenue"] = df["unit_price"] * df["quantity_sold"]
 df["month"] = df["order_date"].dt.month
 df["quarter"] = df["order_date"].dt.quarter
+
+# ── 4. DESCRIPTIVE SUMMARY ───────────────────────────────────
+print("\nDescriptive stats (clean):")
+print(df.describe())
+print("\nRevenue by region:")
+print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
