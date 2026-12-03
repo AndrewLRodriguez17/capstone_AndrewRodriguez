@@ -4,11 +4,11 @@ Author: Andrew Rodriguez
 Date:   [Submission Date]
 
 Business Questions:
-  1. [Your question 1]
-  2. [Your question 2]
-  3. [Your question 3]
+  1. Which event brings in the most revenue, and in which months?
+  2. Do last-minute buyers pay more, and how do they buy?
+  3. What happened in August?
 
-AI Disclosure: [What, if anything, you used AI for]
+AI Disclosure: I did use AI to help and teach me what coding meant and tested me on what the code was supposed to look and gave me feedback
 """
 
 import pandas as pd
@@ -72,3 +72,89 @@ print("\nDescriptive stats (clean):")
 print(df.describe())
 print("\nRevenue by region:")
 print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
+
+# 5. Business Questions
+# Q1: Which event brings in the most revenue, and in which months?
+monthly_revenue = df.groupby(["event_type", "month"])["revenue"].sum().unstack()
+
+month_order = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+]
+
+monthly_revenue.plot(kind="bar", stacked=True, figsize=(12, 6))
+
+plt.title("Monthly Revenue by Event Type and Month")
+plt.xlabel("Month")
+plt.ylabel("Revenue ($)")
+plt.xticks(rotation=45)
+plt.legend(title="Event Type")
+plt.tight_layout()
+
+plt.savefig("revenue_by_event_month.png")
+plt.show()
+# Analysis:
+# The bar chart shows that Concerts generate the highest revenue, particularly in the summer months (June, July, August),
+# while Sports events have a more consistent revenue stream throughout the year. Family Shows have lower revenue overall, with peaks in December.
+
+# 6 Additional Question
+# Q2: Do last-minute buyers pay more, and how do they buy?
+
+df["buyer_timing"] = df["days_before_event"].apply(lambda x: "Last Minute" if x <= 7 else "Early")
+
+avg_price = df.groupby("buyer_timing")["ticket_price"].mean()
+
+last_minute = df[df["buyer_timing"] == "Last Minute"]
+
+
+channel_orders = last_minute["sales_channel"].value_counts()
+
+fig, ax = plt.subplots(1, 2, figsize=(12, 5))
+
+avg_price.plot(kind="bar", ax=ax[0])
+plt.title("Average Ticket Price by Buyer Timing")
+plt.xlabel("Buyer Timing")
+plt.ylabel("Average Ticket Price ($)")
+
+
+channel_orders.plot(kind="bar", ax=ax[1])
+plt.title("Last Minute Buyers by Sales Channel")
+plt.xlabel("Sales Channel")
+plt.ylabel("Number of Orders")
+
+plt.tight_layout()
+plt.savefig("last_minute_buyers.png")
+plt.show()
+# Analysis:
+# The analysis shows that last-minute buyers tend to pay a higher average ticket price compared to early buyers. 
+# Additionally, the majority of last-minute purchases are made through online channels, indicating a preference for convenience and accessibility when buying tickets close to the event date.
+
+# 7 Additional Question
+# Q3: What happened in August?
+
+monthly_totals = df.groupby("month")["revenue"].sum()
+
+monthly_totals = monthly_totals.reindex(month_order)
+
+august_data = df[df["month"] == 8]
+august_revenue = august_data.groupby("event_type")["revenue"].sum()
+
+fig, ax = plt.subplots(1, 2, figsize=(12, 5))
+
+monthly_totals.plot(kind="bar", ax=ax[0])
+plt.title("Monthly Revenue")
+plt.xlabel("Month")
+plt.ylabel("Revenue ($)")
+plt.xticks(rotation=45)
+
+august_revenue.plot(kind="bar", ax=ax[1])
+plt.title("August Revenue by Event Type")
+plt.xlabel("Event Type")
+plt.ylabel("Revenue ($)")
+plt.xticks(rotation=45)
+
+plt.tight_layout()
+plt.savefig("august_revenue.png")
+plt.show()
+# Analysis:
+# The analysis indicates that August experienced a significant spike in revenue, primarily driven by Concerts.
