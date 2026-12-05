@@ -159,4 +159,4 @@ plt.tight_layout()
 plt.savefig("august_revenue.png")
 plt.show()
 # Analysis:
-# The analysis indicates that August experienced a significant spike in revenue, primarily driven by Concerts.
+# The analysis indicates that August experienced a significant drop in revenue, primarily driven by Concerts.
